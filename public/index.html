@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Roblox Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #09090b;
+      --bg-card: #0f0f12;
+      --bg-muted: #18181b;
+      --bg-hover: #1c1c1f;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.16);
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-subtle: #52525b;
+      --green: #22c55e;
+      --green-dim: rgba(34,197,94,0.12);
+      --red: #ef4444;
+      --red-dim: rgba(239,68,68,0.12);
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --orange: #f97316;
+      --discord: #5865F2;
+      --discord-dim: rgba(88,101,242,0.12);
+      --radius: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Geist', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* noise texture — exact from portfolio */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.5;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(9,9,11,0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 720px; margin: 0 auto; padding: 0 24px;
+      height: 52px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 14px; font-weight: 500; color: var(--text);
+      font-family: 'Geist Mono', monospace; text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 4px; align-items: center; }
+    .nav-links a {
+      color: var(--text-muted); font-size: 13px; text-decoration: none;
+      padding: 5px 10px; border-radius: var(--radius);
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--bg-muted); }
+
+    /* comms pill in nav */
+    .comms-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: var(--radius-full);
+      font-size: 12px; font-weight: 500; border: 1px solid;
+      font-family: 'Geist Mono', monospace;
+    }
+    .comms-pill.open  { background: var(--green-dim); border-color: rgba(34,197,94,0.25); color: var(--green); }
+    .comms-pill.closed{ background: var(--red-dim);   border-color: rgba(239,68,68,0.25);  color: var(--red); }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ── HERO ── */
+    .hero { padding: 120px 0 60px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2);
+      border-radius: var(--radius-full); padding: 5px 12px;
+      font-size: 12px; color: var(--green); font-weight: 500;
+      margin-bottom: 24px; font-family: 'Geist Mono', monospace;
+    }
+    .hero-badge::before {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green); display: block;
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 600; letter-spacing: -0.03em; line-height: 1.1;
+      margin-bottom: 20px; color: var(--text);
+    }
+    h1 span { color: var(--text-muted); }
+
+    .hero-desc {
+      font-size: 16px; color: var(--text-muted); max-width: 480px;
+      line-height: 1.7; margin-bottom: 32px;
+    }
+
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ── BUTTONS (shadcn) ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: var(--radius); font-size: 14px;
+      font-weight: 500; text-decoration: none; cursor: pointer;
+      border: none; transition: all 0.15s; white-space: nowrap; font-family: inherit;
+    }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-primary:hover { background: #d4d4d8; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border-hover); }
+    .btn-outline:hover { background: var(--bg-muted); border-color: rgba(255,255,255,0.24); }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 60px 0; }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-family: 'Geist Mono', monospace; font-size: 12px;
+      color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── STAT ROW (totals) ── */
+    .stat-row {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .stat-item { background: var(--bg-card); padding: 16px 18px; transition: background 0.15s; }
+    .stat-item:hover { background: var(--bg-hover); }
+    .stat-num {
+      font-size: 22px; font-weight: 600; font-family: 'Geist Mono', monospace;
+      color: var(--text); line-height: 1.2;
+    }
+    .stat-num.live { color: var(--green); }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── MAP CARDS (styled like project-card) ── */
+    .maps-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .map-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+      display: flex; flex-direction: column;
+    }
+    .map-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+      opacity: 0; transition: opacity 0.2s; z-index: 2;
+    }
+    .map-card:hover { border-color: var(--border-hover); background: var(--bg-hover); }
+    .map-card:hover::before { opacity: 1; }
+    .map-card:hover .map-thumb img { transform: scale(1.02); }
+
+    /* thumbnail */
+    .map-thumb {
+      width: 100%; aspect-ratio: 16/7;
+      background: var(--bg-muted); position: relative; overflow: hidden;
+    }
+    .map-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; display: block; }
+    .thumb-placeholder {
+      width: 100%; height: 100%; display: flex; align-items: center;
+      justify-content: center; flex-direction: column; gap: 6px;
+    }
+    .thumb-placeholder-icon { font-size: 28px; opacity: 0.2; }
+    .thumb-placeholder p { font-size: 12px; color: var(--text-subtle); font-family: 'Geist Mono', monospace; }
+
+    /* live badge on thumb */
+    .live-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 1;
+      background: rgba(9,9,11,0.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: var(--radius-full); padding: 4px 11px;
+      font-size: 11px; color: var(--text); display: flex; align-items: center; gap: 6px;
+      font-family: 'Geist Mono', monospace;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+
+    /* card body */
+    .map-body { padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .map-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .map-name {
+      font-size: 15px; font-weight: 500; color: var(--text);
+    }
+    .map-index { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--text-subtle); margin-right: 8px; }
+    .map-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+    .map-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .map-tag {
+      font-size: 11px; font-family: 'Geist Mono', monospace;
+      background: var(--bg-muted); border: 1px solid var(--border);
+      border-radius: var(--radius-full); padding: 3px 10px;
+      color: var(--text-subtle);
+    }
+    .map-tag.blue   { color: #93c5fd; border-color: rgba(59,130,246,0.2);  background: rgba(59,130,246,0.07); }
+    .map-tag.green  { color: #86efac; border-color: rgba(34,197,94,0.2);   background: rgba(34,197,94,0.07); }
+    .map-tag.orange { color: #fdba74; border-color: rgba(249,115,22,0.2);  background: rgba(249,115,22,0.07); }
+    .map-tag.purple { color: #c4b5fd; border-color: rgba(168,85,247,0.2);  background: rgba(168,85,247,0.07); }
+
+    /* map stats row inside card */
+    .map-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+    .map-stat { font-size: 12px; color: var(--text-subtle); font-family: 'Geist Mono', monospace; display: flex; align-items: center; gap: 5px; }
+    .map-stat .val { color: var(--text-muted); }
+    .map-stat .val.live { color: var(--green); }
+
+    /* link icon (like project-card ↗) */
+    .map-link-icon {
+      flex-shrink: 0; width: 28px; height: 28px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-subtle); font-size: 14px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .map-card:hover .map-link-icon { border-color: var(--border-hover); color: var(--text); }
+
+    /* ── COMMS STATUS ── */
+    .comms-card {
+      border-radius: var(--radius-lg); border: 1px solid;
+      padding: 16px 20px; display: flex; align-items: flex-start; gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .comms-card.open   { background: var(--green-dim); border-color: rgba(34,197,94,0.2); }
+    .comms-card.closed { background: var(--red-dim);   border-color: rgba(239,68,68,0.2); }
+    .comms-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+    .comms-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+    .comms-card.open   .comms-title { color: var(--green); }
+    .comms-card.closed .comms-title { color: var(--red); }
+    .comms-msg { font-size: 13px; color: var(--text-muted); }
+
+    /* ── DISCORD (contact-card style) ── */
+    .discord-contact {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px;
+      text-align: center;
+      transition: border-color 0.15s;
+    }
+    .discord-contact:hover { border-color: var(--border-hover); }
+    .discord-contact h3 { font-size: 17px; font-weight: 500; margin-bottom: 8px; }
+    .discord-contact p  { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+    .contact-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .contact-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-muted); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 8px 16px;
+      font-size: 13px; color: var(--text-muted); text-decoration: none;
+      font-family: 'Geist Mono', monospace;
+      transition: all 0.15s;
+    }
+    .contact-link:hover { border-color: var(--border-hover); color: var(--text); background: var(--bg-hover); }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 60px; padding: 28px 0;
+      border-top: 1px solid var(--border);
+      text-align: center; font-size: 12px; color: var(--text-subtle);
+      font-family: 'Geist Mono', monospace;
+    }
+
+    .sep { color: var(--text-subtle); margin: 0 4px; }
+
+    /* ── REVEAL (scroll fade-in) ── */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.5s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── FAB ── */
+    #fab {
+      position: fixed; bottom: 18px; right: 18px; z-index: 50;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg-card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    #fab:hover { border-color: var(--border-hover); }
+    #fab svg { width: 14px; height: 14px; color: var(--text-muted); }
+    #fab.spin svg { animation: spin 0.55s linear; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 520px) {
+      .stat-row { grid-template-columns: 1fr 1fr; }
+      .map-stats { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" id="nav-logo">roblox.games</a>
+    <div class="nav-links">
+      <a href="#games">games</a>
+      <a href="#status">status</a>
+      <a href="#community">discord</a>
+      <div id="comms-pill" class="comms-pill open">
+        <span class="pill-dot"></span>
+        <span id="pill-text">open</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero container">
+    <div class="hero-badge" id="hero-badge">Available to play</div>
+    <h1 id="hero-h1">Our Games<br/><span>on Roblox.</span></h1>
+    <p class="hero-desc" id="hero-desc">Loading...</p>
+    <div class="hero-actions">
+      <a href="#games" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg>
+        View Games
+      </a>
+      <a href="#community" class="btn btn-outline">Join Discord</a>
+    </div>
+  </section>
+
+  <div class="container"><hr class="divider"/></div>
+
+  <!-- TOTALS -->
+  <section class="container reveal" style="margin-bottom:60px;">
+    <div class="stat-row">
+      <div class="stat-item">
+        <div class="stat-num live" id="total-playing">--</div>
+        <div class="stat-label">Playing Now</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="total-visits">--</div>
+        <div class="stat-label">Total Visits</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="total-fav">--</div>
+        <div class="stat-label">Favourited</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES -->
+  <section id="games" class="container reveal" style="margin-bottom:60px;">
+    <div class="section-label">Games</div>
+    <div class="maps-list" id="maps-list">
+      <!-- injected by JS -->
+    </div>
+  </section>
+
+  <div class="container"><hr class="divider"/></div>
+
+  <!-- COMMS STATUS -->
+  <section id="status" class="container reveal" style="margin-bottom:14px;">
+    <div class="section-label">Status</div>
+    <div id="comms-card" class="comms-card open">
+      <div class="comms-icon" id="comms-icon">📡</div>
+      <div>
+        <div class="comms-title" id="comms-title">Communications Open</div>
+        <div class="comms-msg"   id="comms-msg">Loading...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCORD -->
+  <section id="community" class="container reveal" style="margin-bottom:0;margin-top:14px;">
+    <div class="section-label">Community</div>
+    <div class="discord-contact">
+      <h3>Join our community</h3>
+      <p id="discord-sub">Connect with other players, get updates, and reach the team.</p>
+      <div class="contact-links">
+        <a class="contact-link" id="discord-link" href="#" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.032.054a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          <span id="discord-name">Discord Server</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="container">
+  <p id="footer-txt">Roblox Games <span class="sep">·</span> Not affiliated with Roblox Corporation</p>
+</footer>
+
+<div id="fab" onclick="refreshAll()" title="Refresh">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+  </svg>
+</div>
+
+<script>
+  let cfg = null;
+  let statsMap = {};
+  let thumbMap = {};
+  let refreshTimer = null;
+
+  function fmt(n) {
+    n = parseInt(n) || 0;
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return String(n);
+  }
+
+  /* ── Build map cards ─────────────────────────────── */
+  function buildCards() {
+    if (!cfg) return;
+    const list = document.getElementById('maps-list');
+    list.innerHTML = '';
+
+    cfg.maps.forEach((m, i) => {
+      const uid   = m.universeId;
+      const isSet = uid && !uid.startsWith('YOUR');
+      const st    = statsMap[String(uid)] || {};
+      
+      const thumb = thumbMap[String(uid)] || '';
+      const href  = (m.placeId && !m.placeId.startsWith('YOUR'))
+        ? `https://www.roblox.com/games/${m.placeId}` : '#';
+
+      const thumbHtml = thumb
+        ? `<img src="${thumb}" alt="${m.name}" loading="lazy"/>`
+        : `<div class="thumb-placeholder">
+             <div class="thumb-placeholder-icon">🗺️</div>
+             <p>set universeId in config.js</p>
+           </div>`;
+
+      const card = document.createElement('a');
+      card.href   = href;
+      card.target = '_blank';
+      card.rel    = 'noopener';
+      card.className = 'map-card';
+      card.id     = 'map-' + i;
+
+      card.innerHTML = `
+        <div class="map-thumb">
+          ${thumbHtml}
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            <span class="lc">${isSet ? fmt(st.playerCount||0) + ' online' : '-- online'}</span>
+          </div>
+        </div>
+        <div class="map-body">
+          <div class="map-top">
+            <div class="map-name">
+              <span class="map-index">${String(i+1).padStart(2,'0')}</span>${m.name}
+            </div>
+            <div class="map-link-icon">↗</div>
+          </div>
+          <p class="map-desc">${m.description}</p>
+          <div class="map-stats">
+            <div class="map-stat">▶ <span class="val live ms-play">${isSet ? fmt(st.playerCount||0) : '--'}</span></div>
+            <div class="map-stat">👁 <span class="val ms-vis">${isSet ? fmt(st.visits||0) : '--'}</span> visits</div>
+            <div class="map-stat">★ <span class="val ms-fav">${isSet ? fmt(st.favoritedCount||0) : '--'}</span> fav</div>
+          </div>
+          <div class="map-tags">
+          </div>
+        </div>`;
+
+      list.appendChild(card);
+    });
+  }
+
+  /* ── Patch existing cards with fresh stats ───────── */
+  function patchCards() {
+    if (!cfg) return;
+    cfg.maps.forEach((m, i) => {
+      const uid   = m.universeId;
+      const isSet = uid && !uid.startsWith('YOUR');
+      const st    = statsMap[String(uid)] || {};
+      const thumb = thumbMap[String(uid)] || '';
+      const card  = document.getElementById('map-' + i);
+      if (!card) return;
+
+      const lc = card.querySelector('.lc');
+      if (lc) lc.textContent = isSet ? fmt(st.playerCount||0) + ' online' : '-- online';
+      const p = card.querySelector('.ms-play'); if (p) p.textContent = isSet ? fmt(st.playerCount||0) : '--';
+      const v = card.querySelector('.ms-vis');  if (v) v.textContent = isSet ? fmt(st.visits||0)      : '--';
+      const f = card.querySelector('.ms-fav');  if (f) f.textContent = isSet ? fmt(st.favoritedCount||0) : '--';
+
+      // update thumb if just loaded
+      const thumbEl = card.querySelector('.map-thumb');
+      if (thumb && thumbEl && !thumbEl.querySelector('img')) {
+        const badge = thumbEl.querySelector('.live-badge').outerHTML;
+        thumbEl.innerHTML = `<img src="${thumb}" alt="${m.name}" loading="lazy"/>${badge}`;
+      }
+    });
+  }
+
+  /* ── Totals ──────────────────────────────────────── */
+  function updateTotals() {
+    let tp = 0, tv = 0, tf = 0;
+    Object.values(statsMap).forEach(s => { tp += s.playerCount||0; tv += s.visits||0; tf += s.favoritedCount||0; });
+    document.getElementById('total-playing').textContent = fmt(tp);
+    document.getElementById('total-visits').textContent  = fmt(tv);
+    document.getElementById('total-fav').textContent     = fmt(tf);
+  }
+
+  /* ── Comms ───────────────────────────────────────── */
+  function applyComms(c) {
+    const card  = document.getElementById('comms-card');
+    const pill  = document.getElementById('comms-pill');
+    const pillT = document.getElementById('pill-text');
+    const title = document.getElementById('comms-title');
+    const msg   = document.getElementById('comms-msg');
+    const icon  = document.getElementById('comms-icon');
+    if (c.open) {
+      card.className = 'comms-card open'; pill.className = 'comms-pill open';
+      pillT.textContent = 'open'; icon.textContent = '📡';
+      title.textContent = 'Communications Open'; msg.textContent = c.message;
+    } else {
+      card.className = 'comms-card closed'; pill.className = 'comms-pill closed';
+      pillT.textContent = 'closed'; icon.textContent = '🔕';
+      title.textContent = 'Communications Closed'; msg.textContent = c.closedMessage;
+    }
+  }
+
+  /* ── Fetch config (hot-reload) ───────────────────── */
+  async function fetchConfig() {
+    const res = await fetch('/api/config');
+    cfg = await res.json();
+
+    document.getElementById('nav-logo').textContent  = cfg.site.title.toLowerCase().replace(/\s+/g,'.');
+    document.getElementById('hero-h1').innerHTML     = cfg.site.title + '';
+    document.getElementById('hero-desc').textContent = cfg.site.description;
+    document.getElementById('discord-name').textContent = cfg.discord.serverName;
+    document.getElementById('discord-link').href    = cfg.discord.inviteUrl || '#';
+    document.getElementById('footer-txt').innerHTML =
+      `${cfg.site.title} <span class="sep">·</span> Not affiliated with Roblox Corporation`;
+    document.title = cfg.site.title;
+
+    applyComms(cfg.comms);
+
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(fetchStats, cfg.refreshInterval || 30000);
+  }
+
+  /* ── Fetch stats + thumbnails ────────────────────── */
+  async function fetchStats() {
+    const [sr, tr] = await Promise.all([fetch('/api/stats'), fetch('/api/thumbnails')]);
+    const statsArr = await sr.json();
+    const thumbObj = await tr.json();
+    thumbMap = thumbObj || {};
+    statsMap = {};
+    if (Array.isArray(statsArr)) statsArr.forEach(s => { statsMap[String(s.universeId)] = s; });
+    patchCards();
+    updateTotals();
+  }
+
+  /* ── Main ────────────────────────────────────────── */
+  async function refreshAll() {
+    document.getElementById('fab').classList.add('spin');
+    try { await fetchConfig(); } catch(e) { console.error('cfg', e); }
+    buildCards();
+    try { await fetchStats(); } catch(e) { console.error('stats', e); }
+    // init reveal after DOM is built
+    document.querySelectorAll('.reveal').forEach(el => {
+      if (!el._observed) {
+        io.observe(el); el._observed = true;
+      }
+    });
+    // force-show anything already in viewport
+    setTimeout(() => {
+      document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight)
+          el.classList.add('visible');
+      });
+    }, 50);
+    setTimeout(() => document.getElementById('fab').classList.remove('spin'), 520);
+  }
+
+  /* ── IntersectionObserver ────────────────────────── */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
+
+  // force hero visible immediately (it's always in view)
+  document.querySelector('.hero').classList.add('visible');
+
+  // poll config hot-reload every 5s
+  setInterval(async () => {
+    try { await fetchConfig(); patchCards(); } catch {}
+  }, 5000);
+
+  refreshAll();
+</script>
+</body>
+</html>
