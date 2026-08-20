@@ -13,6 +13,12 @@ module.exports = {
       universeId:  "8735396978",
       placeId:     "70600077302015",
     },
+     {
+      name:        "The Strongest Battlegrounds",
+      description: "Build your island empire from scratch. Harvest resources, hire workers, and become the richest tycoon in the tropics.",
+      universeId:  "10449761463",
+      placeId:     "10449761463",
+    },
   ],
 
   comms: {
